@@ -1968,4 +1968,53 @@ footer {
     overflow: visible;
 }
 
+/* Technical HUD / Blueprint Deconstruction Hover Effect on #intro h1 */
+#intro h1.hud-blueprint-ready {
+    position: relative;
+    --hud-accent-rgb: var(--secondary-color-rgb);
+    --hud-wire-rgb: var(--primary-color-rgb);
+}
+
+body[data-theme="dark"] #intro h1.hud-blueprint-ready {
+    --hud-accent-rgb: var(--accent-color-rgb);
+    --hud-wire-rgb: var(--accent-color-rgb);
+}
+
+#intro h1 .hud-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+#intro h1 .hud-char {
+    display: inline-block;
+    position: relative;
+    --hud-p: 0;
+    color: rgba(var(--primary-color-rgb), calc(1 - var(--hud-p) * 0.86));
+    -webkit-text-stroke: 1.5px rgba(var(--hud-wire-rgb), calc(var(--hud-p) * 0.92));
+    paint-order: stroke fill;
+    text-shadow:
+        3px 3px 0 rgba(0, 0, 0, calc((1 - var(--hud-p)) * 0.16)),
+        -3px -3px 0 rgba(var(--hud-accent-rgb), calc(1 - var(--hud-p))),
+        0 0 10px rgba(var(--hud-accent-rgb), calc(var(--hud-p) * 0.42));
+}
+
+#intro h1 .hud-blueprint-canvas {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    left: -36px;
+    top: -36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #intro h1 .hud-char {
+        -webkit-text-stroke: 0;
+        color: var(--primary-color);
+    }
+    #intro h1 .hud-blueprint-canvas {
+        display: none;
+    }
+}
+
+
 
