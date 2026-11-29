@@ -205,15 +205,12 @@ function completeLoading() {
     }
 }
 
-// Start the game (scroll to about section & trigger Swarm + SwarmSFX unlock)
+// Start the game (scroll to about section & unlock SwarmSFX)
 function startGame() {
     playSound('start-sound');
     if (window.SwarmSFX) {
         window.SwarmSFX.setMuted(!soundEnabled);
         window.SwarmSFX.unlock();
-    }
-    if (window.PortfolioSwarm && typeof window.PortfolioSwarm.run === 'function') {
-        window.PortfolioSwarm.run({ forceFull: true });
     }
     // Smooth scroll to first content section; fallback to #skills if #about doesn't exist
     const target = document.getElementById('about') || document.getElementById('skills');

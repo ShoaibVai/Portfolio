@@ -184,7 +184,15 @@ const PortfolioSwarm = (() => {
     }
 
     const isRepeat = !forceFull && sessionStorage.getItem(SESSION_KEY) === "1";
-    const speedScale = isRepeat ? 0.3 : 1;
+    if (isRepeat) {
+      allTargets.forEach((el) => el.setAttribute("data-swarm-state", "live"));
+      mountDock(window.innerWidth < 768 ? 3 : 4);
+      hasCompletedOnce = true;
+      document.dispatchEvent(new CustomEvent("swarm:complete", { detail: { reducedMotion: false, skipped: true } }));
+      return;
+    }
+
+    const speedScale = 1;
 
     const vh = window.innerHeight;
     const vw = window.innerWidth;
