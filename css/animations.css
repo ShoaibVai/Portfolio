@@ -514,7 +514,7 @@
     position: fixed;
     width: 20px;
     height: 20px;
-    border-radius: 50%;
+    border-radius: 0;
     background-color: rgba(var(--accent-color-rgb), 0.5);
     transform: translate(-50%, -50%);
     pointer-events: none;
@@ -536,11 +536,11 @@
 #toggle-theme {
     position: relative;
     overflow: hidden;
-    transition: transform 0.3s;
+    transition: transform 0.15s steps(2);
 }
 
 #toggle-theme:hover {
-    transform: rotate(45deg);
+    transform: scale(1.08);
 }
 
 /* Sound Button Animation */

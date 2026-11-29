@@ -49,7 +49,8 @@
     <link rel="stylesheet" href="css/animations.min.css">
     <link rel="stylesheet" href="css/responsive.min.css">
     <link rel="stylesheet" href="css/TargetCursor.min.css">
-<link rel="stylesheet" href="css/theme-toggle.min.css">
+    <link rel="stylesheet" href="css/theme-toggle.min.css">
+    <link rel="stylesheet" href="css/swarm-skeleton.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <!-- Preload sounds removed; audio element will manage playback -->
     <!-- Font Awesome for icons -->
@@ -62,15 +63,6 @@
         <source src="assets/sounds/Pixelated Dreams.mp3" type="audio/mpeg">
         Your browser does not support the audio element.
     </audio>
-
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="pixel-art loading-icon"></div>
-        <div class="loading-bar">
-            <div class="loading-progress"></div>
-        </div>
-        <p class="loading-text">Loading Game Assets...</p>
-    </div>
 
     <!-- Audio Controls -->
     <div id="audio-controls">
@@ -87,7 +79,7 @@
     </div>
 
     <!-- Navigation Bar -->
-    <nav id="main-navigation" role="navigation" aria-label="Main navigation">
+    <nav id="main-navigation" role="navigation" aria-label="Main navigation" data-swarm-target="NAV_BAR">
         <div class="nav-container">
             <div class="nav-brand">
                 <a href="index.html" aria-label="Home">
@@ -126,7 +118,7 @@
             
             <div class="achievements-container">
                 <!-- Achievement 1 -->
-                <article class="achievement-card cursor-target" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
+                <article class="achievement-card cursor-target" data-swarm-target="ACHIEVEMENT_NODE" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
                     <div class="achievement-icon gold" aria-hidden="true"></div>
                     <div class="achievement-info">
                         <h3>Galactic Problem Solver — NASA Space App Challenge 2024</h3>
@@ -135,7 +127,7 @@
                 </article>
 
                 <!-- Achievement 2 -->
-                <article class="achievement-card cursor-target" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
+                <article class="achievement-card cursor-target" data-swarm-target="ACHIEVEMENT_NODE" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
                     <div class="achievement-icon silver" aria-hidden="true"></div>
                     <div class="achievement-info">
                         <h3>9th Position — Takeoff Programming Competition</h3>
@@ -144,7 +136,7 @@
                 </article>
 
                 <!-- Achievement 3 -->
-                <article class="achievement-card cursor-target" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
+                <article class="achievement-card cursor-target" data-swarm-target="ACHIEVEMENT_NODE" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
                     <div class="achievement-icon gold" aria-hidden="true"></div>
                     <div class="achievement-info">
                         <h3>AWS Academy Graduate — Machine Learning Foundations</h3>
@@ -153,7 +145,7 @@
                 </article>
 
                 <!-- Achievement 4 -->
-                <article class="achievement-card cursor-target" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
+                <article class="achievement-card cursor-target" data-swarm-target="ACHIEVEMENT_NODE" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
                     <div class="achievement-icon silver" aria-hidden="true"></div>
                     <div class="achievement-info">
                         <h3>Prompt Battle Champion 2025 — DIU</h3>
@@ -162,7 +154,7 @@
                 </article>
 
                 <!-- Achievement 5 -->
-                <article class="achievement-card cursor-target" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
+                <article class="achievement-card cursor-target" data-swarm-target="ACHIEVEMENT_NODE" data-animation="hidden" data-aos="fade-up" data-aos-duration="650">
                     <div class="achievement-icon bronze" aria-hidden="true"></div>
                     <div class="achievement-info">
                         <h3>Agile With Atlassian Jira</h3>
@@ -197,7 +189,10 @@
     <script src="js/TargetCursor.min.js" defer></script>
     <script src="js/enhancements.min.js" defer></script>
     <script src="js/theme-transition.min.js" defer></script>
-<script src="js/main.min.js" defer></script>
+    <script src="js/swarm-sfx.js" defer></script>
+    <script src="js/swarm-skeleton.js" defer></script>
+    <script src="js/swarm-ambient.js" defer></script>
+    <script src="js/main.js" defer></script>
     <script src="js/animations.min.js" defer></script>
     <script src="js/skilltree.min.js" defer></script>
     <script src="js/sounds.min.js" defer></script>

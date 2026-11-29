@@ -114,7 +114,7 @@
       activeTarget: null,
       currentLeaveHandler: null,
       resumeTimeout: null,
-      targetCornerPositions: null,
+      lastMouse: { x: window.innerWidth / 2, y: window.innerHeight / 2 },
       // Wrapper object so gsap can tween the `current` property (mirrors React's useRef).
       activeStrengthRef: { current: 0 },
       moveHandler: null,
@@ -158,19 +158,31 @@
         .to(state.cursor, { rotation: '+=360', duration: opts.spinDuration, ease: 'none' });
     }
 
+    function computeCornerPositions(target, off) {
+      const rect = target.getBoundingClientRect();
+      return [
+        { x: rect.left - CONSTANTS.borderWidth - off.x, y: rect.top - CONSTANTS.borderWidth - off.y },
+        { x: rect.right + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.x, y: rect.top - CONSTANTS.borderWidth - off.y },
+        { x: rect.right + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.x, y: rect.bottom + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.y },
+        { x: rect.left - CONSTANTS.borderWidth - off.x, y: rect.bottom + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.y }
+      ];
+    }
+
     function tickerFn() {
-      if (!state.targetCornerPositions || !state.cursor || !state.corners) return;
+      if (!state.activeTarget || !state.cursor || !state.corners) return;
       const strength = state.activeStrengthRef.current;
       if (strength === 0) return;
 
+      const off = getContainingBlockOffset(state.containingBlock);
+      const targetCorners = computeCornerPositions(state.activeTarget, off);
       const cursorX = gsap.getProperty(state.cursor, 'x');
       const cursorY = gsap.getProperty(state.cursor, 'y');
 
       state.corners.forEach((corner, i) => {
         const currentX = gsap.getProperty(corner, 'x');
         const currentY = gsap.getProperty(corner, 'y');
-        const targetX = state.targetCornerPositions[i].x - cursorX;
-        const targetY = state.targetCornerPositions[i].y - cursorY;
+        const targetX = targetCorners[i].x - cursorX;
+        const targetY = targetCorners[i].y - cursorY;
         const finalX = currentX + (targetX - currentX) * strength;
         const finalY = currentY + (targetY - currentY) * strength;
         const duration = strength >= 0.99 ? (opts.parallaxOn ? 0.2 : 0) : 0.05;
@@ -199,21 +211,31 @@
     createSpinTimeline();
     state.tickerFn = tickerFn;
 
-    state.moveHandler = function (e) { moveCursor(e.clientX, e.clientY); };
+    state.moveHandler = function (e) {
+      state.lastMouse.x = e.clientX;
+      state.lastMouse.y = e.clientY;
+      moveCursor(e.clientX, e.clientY);
+    };
     window.addEventListener('mousemove', state.moveHandler);
 
     state.scrollHandler = function () {
       if (!state.activeTarget || !state.cursor) return;
-      const off = getOffset();
-      const mouseX = gsap.getProperty(state.cursor, 'x') + off.x;
-      const mouseY = gsap.getProperty(state.cursor, 'y') + off.y;
-      const elementUnderMouse = document.elementFromPoint(mouseX, mouseY);
+      getOffset();
+      const elementUnderMouse = document.elementFromPoint(state.lastMouse.x, state.lastMouse.y);
       const isStillOverTarget =
         elementUnderMouse &&
         (elementUnderMouse === state.activeTarget ||
           elementUnderMouse.closest(opts.targetSelector) === state.activeTarget);
-      if (!isStillOverTarget && state.currentLeaveHandler) {
-        state.currentLeaveHandler();
+      if (!isStillOverTarget) {
+        if (state.currentLeaveHandler) {
+          state.currentLeaveHandler();
+        }
+        if (elementUnderMouse) {
+          const nextTarget = elementUnderMouse.closest(opts.targetSelector);
+          if (nextTarget) {
+            state.enterHandler({ target: nextTarget });
+          }
+        }
       }
     };
     window.addEventListener('scroll', state.scrollHandler, { passive: true });
@@ -259,17 +281,10 @@
       if (state.spinTl) state.spinTl.pause();
       gsap.set(state.cursor, { rotation: 0 });
 
-      const rect = target.getBoundingClientRect();
       const off = getOffset();
+      const targetCorners = computeCornerPositions(target, off);
       const cursorX = gsap.getProperty(state.cursor, 'x');
       const cursorY = gsap.getProperty(state.cursor, 'y');
-
-      state.targetCornerPositions = [
-        { x: rect.left - CONSTANTS.borderWidth - off.x, y: rect.top - CONSTANTS.borderWidth - off.y },
-        { x: rect.right + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.x, y: rect.top - CONSTANTS.borderWidth - off.y },
-        { x: rect.right + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.x, y: rect.bottom + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.y },
-        { x: rect.left - CONSTANTS.borderWidth - off.x, y: rect.bottom + CONSTANTS.borderWidth - CONSTANTS.cornerSize - off.y }
-      ];
 
       state.activeStrengthRef.current = 0;
       gsap.ticker.add(state.tickerFn);
@@ -282,8 +297,8 @@
 
       state.corners.forEach((corner, i) => {
         gsap.to(corner, {
-          x: state.targetCornerPositions[i].x - cursorX,
-          y: state.targetCornerPositions[i].y - cursorY,
+          x: targetCorners[i].x - cursorX,
+          y: targetCorners[i].y - cursorY,
           duration: 0.2,
           ease: 'power2.out'
         });
@@ -292,7 +307,6 @@
       const leaveHandler = function () {
         gsap.ticker.remove(state.tickerFn);
         state.activeTarget = null;
-        state.targetCornerPositions = null;
         gsap.set(state.activeStrengthRef, { current: 0, overwrite: true });
         state.activeStrengthRef.current = 0;
 
@@ -314,21 +328,11 @@
         }
 
         state.resumeTimeout = setTimeout(function () {
-          if (!state.activeTarget && state.cursor && state.spinTl) {
+          if (!state.activeTarget && state.cursor) {
             const currentRotation = gsap.getProperty(state.cursor, 'rotation');
-            const normalizedRotation = currentRotation % 360;
-            state.spinTl.kill();
-            state.spinTl = gsap
-              .timeline({ repeat: -1 })
-              .to(state.cursor, { rotation: '+=360', duration: opts.spinDuration, ease: 'none' });
-            gsap.to(state.cursor, {
-              rotation: normalizedRotation + 360,
-              duration: opts.spinDuration * (1 - normalizedRotation / 360),
-              ease: 'none',
-              onComplete: function () {
-                if (state.spinTl) state.spinTl.restart();
-              }
-            });
+            const normalizedRotation = ((currentRotation % 360) + 360) % 360;
+            gsap.set(state.cursor, { rotation: normalizedRotation });
+            createSpinTimeline();
           }
           state.resumeTimeout = null;
         }, 50);

@@ -3,8 +3,9 @@
   position: relative;
   width: 100%;
   min-height: 600px;
-  background: linear-gradient(180deg, rgba(var(--card-background-rgb), 0.05), transparent);
-  border-radius: 8px;
+  background: rgba(var(--card-background-rgb), 0.25);
+  border: 2px solid var(--border-color);
+  border-radius: 0;
   padding: 40px 20px;
   display: flex;
   flex-direction: column;
@@ -20,8 +21,7 @@
   text-transform: uppercase;
   letter-spacing: 2px;
   margin-top: 8px;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
-  animation: subtitleGlow 2s ease-in-out infinite alternate;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
   text-align: right;
 }
 
@@ -30,15 +30,6 @@
   font-weight: normal;
   color: var(--text-color);
   opacity: 0.8;
-}
-
-@keyframes subtitleGlow {
-  from {
-    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3), 0 0 5px var(--secondary-color);
-  }
-  to {
-    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3), 0 0 10px var(--secondary-color), 0 0 15px var(--secondary-color);
-  }
 }
 
 /* Scanline effect for retro feel */
@@ -57,7 +48,7 @@
   background-size: 100% 6px;
   z-index: 1;
   pointer-events: none;
-  border-radius: 8px;
+  border-radius: 0;
   animation: scanlines 0.1s linear infinite;
 }
 
@@ -98,19 +89,17 @@
 /* Retro message bubble */
 .timeline-bubble {
     position: relative;
-    background-color: rgba(var(--card-background-rgb), 0.15);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 2px solid rgba(var(--primary-color-rgb), 0.6);
-    border-radius: 15px;
+    background-color: var(--card-background);
+    border: 3px solid var(--primary-color);
+    border-radius: 0;
     padding: 15px;
     width: 100%;
     max-width: 400px;
     cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.2s steps(3), box-shadow 0.2s steps(3), border-color 0.2s ease;
     z-index: 3;
     overflow: hidden;
-    box-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.2);
+    box-shadow: 4px 4px 0 rgba(var(--primary-color-rgb), 0.35);
     margin: 0 auto;
 }/* Remove the alternating sides and tails since we don't have nodes */
 .timeline-item:nth-child(odd) .timeline-bubble,
@@ -146,10 +135,10 @@
 .timeline-bubble:hover,
 .timeline-bubble.hover-active {
     max-width: 500px;
-    background-color: rgba(var(--card-background-rgb), 0.25);
-    border-color: var(--primary-color);
-    transform: scale(1.02);
-    box-shadow: 0 0 25px rgba(var(--primary-color-rgb), 0.4);
+    background-color: var(--card-background);
+    border-color: var(--accent-color);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--primary-color);
 }.timeline-item.active .bubble-content,
 .timeline-bubble:hover .bubble-content,
 .timeline-bubble.hover-active .bubble-content {

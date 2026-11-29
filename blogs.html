@@ -49,7 +49,8 @@
     <link rel="stylesheet" href="css/animations.min.css">
     <link rel="stylesheet" href="css/responsive.min.css">
     <link rel="stylesheet" href="css/TargetCursor.min.css">
-<link rel="stylesheet" href="css/theme-toggle.min.css">
+    <link rel="stylesheet" href="css/theme-toggle.min.css">
+    <link rel="stylesheet" href="css/swarm-skeleton.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <!-- Preload sounds removed; audio element will manage playback -->
     <!-- Font Awesome for icons -->
@@ -62,15 +63,6 @@
         <source src="assets/sounds/Pixelated Dreams.mp3" type="audio/mpeg">
         Your browser does not support the audio element.
     </audio>
-
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <div class="pixel-art loading-icon"></div>
-        <div class="loading-bar">
-            <div class="loading-progress"></div>
-        </div>
-        <p class="loading-text">Loading Game Assets...</p>
-    </div>
 
     <!-- Audio Controls -->
     <div id="audio-controls">
@@ -87,7 +79,7 @@
     </div>
 
     <!-- Navigation Bar -->
-    <nav id="main-navigation" role="navigation" aria-label="Main navigation">
+    <nav id="main-navigation" role="navigation" aria-label="Main navigation" data-swarm-target="NAV_BAR">
         <div class="nav-container">
             <div class="nav-brand">
                 <a href="index.html" aria-label="Home">
@@ -123,7 +115,7 @@
             <div class="section-header">
                 <h2>Blogs</h2>
             </div>
-            <div class="blog-placeholder" data-animation="hidden" data-aos="fade-up" data-aos-duration="700">
+            <div class="blog-placeholder" data-swarm-target="BLOG_FEED" data-animation="hidden" data-aos="fade-up" data-aos-duration="700">
                 <h3 class="glitch-effect">Blog Coming Soon!</h3>
                 <p class="pixel-text" data-typing>New articles and thoughts on game development are on the way.</p>
             </div>
@@ -154,7 +146,10 @@
     <script src="js/TargetCursor.min.js" defer></script>
     <script src="js/enhancements.min.js" defer></script>
     <script src="js/theme-transition.min.js" defer></script>
-<script src="js/main.min.js" defer></script>
+    <script src="js/swarm-sfx.js" defer></script>
+    <script src="js/swarm-skeleton.js" defer></script>
+    <script src="js/swarm-ambient.js" defer></script>
+    <script src="js/main.js" defer></script>
     <script src="js/animations.min.js" defer></script>
     <script src="js/skilltree.min.js" defer></script>
     <script src="js/sounds.min.js" defer></script>

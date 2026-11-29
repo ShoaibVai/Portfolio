@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // DOM elements
   const timeline = document.getElementById('timeline');
+  if (!timeline) return;
 
   let currentPhase = null; // Start with no active phase
   const totalPhases = timelineData.length;

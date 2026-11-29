@@ -2,7 +2,6 @@
 
 // DOM Elements
 const titleScreen = document.getElementById('title-screen');
-const startButton = document.getElementById('start-button');
 const loadingScreen = document.getElementById('loading-screen');
 const navToggle = document.getElementById('nav-toggle');
 const navMenu = document.getElementById('nav-menu');
@@ -27,12 +26,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Apply saved theme
     document.body.setAttribute('data-theme', currentTheme);
     updateThemeIcon();
+    initProjectsShowcase();
     
     // Initialize sound preference
     const savedSoundPreference = localStorage.getItem('soundEnabled');
     if (savedSoundPreference !== null) {
         soundEnabled = savedSoundPreference === 'true';
-        updateSoundIcon();
+    }
+    updateSoundIcon();
+    if (window.SwarmSFX) {
+        window.SwarmSFX.setMuted(!soundEnabled);
     }
     if (backgroundMusic) {
         // Start muted (autoplay) but if user had sound enabled previously, unmute after interaction or toggle
@@ -67,26 +70,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 500);
     }
     
-    // Preload assets
-    preloadAssets();
+    // Launch Autonomous Cursor Swarm + Blueprint Skeleton Hydration
+    if (window.PortfolioSwarm && typeof window.PortfolioSwarm.run === 'function') {
+        window.PortfolioSwarm.run();
+    } else {
+        completeLoading();
+    }
     
     // Create anchored decorations after page loads
     setTimeout(createAnchoredDecorations, 1000);
-    
-    // Start button event listener (guard if not present)
-    if (startButton) {
-        startButton.addEventListener('click', startGame);
-    }
-    
-    // Enter key to start (PC users)
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            const ae = document.activeElement;
-            if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'BUTTON' || ae.tagName === 'A')) return;
-            event.preventDefault(); // Prevent any default behavior
-            startGame();
-        }
-    });
     
     // Navigation functionality
     setupNavigation();
@@ -197,39 +189,32 @@ function preloadAssets() {
 // Update the loading progress bar
 function updateLoadingBar() {
     const progressBar = document.querySelector('.loading-progress');
-    progressBar.style.width = `${loadingProgress}%`;
+    if (progressBar) progressBar.style.width = `${loadingProgress}%`;
 }
 
 // Complete the loading process
 function completeLoading() {
     const progressBar = document.querySelector('.loading-progress');
-    progressBar.style.width = '100%';
-    
-    setTimeout(() => {
-        if (loadingScreen) loadingScreen.style.opacity = '0';
-        setTimeout(() => {
-            if (loadingScreen) loadingScreen.style.display = 'none';
-            if (titleScreen) {
-                titleScreen.classList.add('active');
-            }
-            // Add animations to title screen elements (guarded if elements exist)
-            const gameTitle = document.querySelector('.game-title');
-            if (gameTitle) gameTitle.classList.add('fade-in');
-            const gameSubtitle = document.querySelector('.game-subtitle');
-            if (gameSubtitle) gameSubtitle.classList.add('fade-in', 'delay-300');
-            const pixelChar = document.querySelector('.pixel-character');
-            if (pixelChar) pixelChar.classList.add('fade-in', 'delay-500');
-            const startBtnEl = document.querySelector('#start-button');
-            if (startBtnEl) startBtnEl.classList.add('fade-in', 'delay-700');
-            const blinkText = document.querySelector('.blink-text');
-            if (blinkText) blinkText.classList.add('fade-in', 'delay-900');
-        }, 500);
-    }, 500);
+    if (progressBar) progressBar.style.width = '100%';
+    if (loadingScreen) {
+        loadingScreen.style.opacity = '0';
+        loadingScreen.style.display = 'none';
+    }
+    if (titleScreen) {
+        titleScreen.classList.add('active');
+    }
 }
 
-// Start the game (scroll to about section)
+// Start the game (scroll to about section & trigger Swarm + SwarmSFX unlock)
 function startGame() {
     playSound('start-sound');
+    if (window.SwarmSFX) {
+        window.SwarmSFX.setMuted(!soundEnabled);
+        window.SwarmSFX.unlock();
+    }
+    if (window.PortfolioSwarm && typeof window.PortfolioSwarm.run === 'function') {
+        window.PortfolioSwarm.run({ forceFull: true });
+    }
     // Smooth scroll to first content section; fallback to #skills if #about doesn't exist
     const target = document.getElementById('about') || document.getElementById('skills');
     if (target) {
@@ -321,16 +306,21 @@ function toggleTheme() {
     }
 }
 
+const PIXEL_ICONS = {
+    sun: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="2" height="2"/><rect x="7" y="13" width="2" height="2"/><rect x="1" y="7" width="2" height="2"/><rect x="13" y="7" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></svg>',
+    moon: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="2" width="4" height="2"/><rect x="4" y="4" width="4" height="2"/><rect x="3" y="6" width="3" height="4"/><rect x="4" y="10" width="4" height="2"/><rect x="6" y="12" width="6" height="2"/><rect x="10" y="10" width="3" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="13" y="6" width="1" height="1"/></svg>',
+    soundOn: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="12"/><rect x="11" y="5" width="1" height="6"/><rect x="13" y="3" width="1" height="10"/></svg>',
+    soundMute: '<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="12"/><rect x="11" y="5" width="1" height="2"/><rect x="14" y="5" width="1" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="11" y="9" width="1" height="2"/><rect x="14" y="9" width="1" height="2"/></svg>'
+};
+
 // Update the theme toggle icon
 function updateThemeIcon() {
     if (!toggleThemeButton) return;
-    const icon = toggleThemeButton.querySelector('i');
-    if (!icon) return;
     if (currentTheme === 'light') {
-        icon.className = 'fas fa-sun';
+        toggleThemeButton.innerHTML = PIXEL_ICONS.sun;
         toggleThemeButton.setAttribute('aria-pressed', 'false');
     } else {
-        icon.className = 'fas fa-moon';
+        toggleThemeButton.innerHTML = PIXEL_ICONS.moon;
         toggleThemeButton.setAttribute('aria-pressed', 'true');
     }
 }
@@ -340,6 +330,10 @@ function toggleSound() {
     console.debug('Toggle sound clicked. Current state:', { soundEnabled, musicStarted });
     soundEnabled = !soundEnabled;
     updateSoundIcon();
+    if (window.SwarmSFX) {
+        window.SwarmSFX.setMuted(!soundEnabled);
+        if (soundEnabled) window.SwarmSFX.unlock();
+    }
     
     if (soundEnabled) {
         playSound('click-sound');
@@ -400,13 +394,11 @@ function addDeferredAudioStartHandlers() {
 // Update the sound toggle icon
 function updateSoundIcon() {
     if (!toggleSoundButton) return;
-    const icon = toggleSoundButton.querySelector('i');
-    if (!icon) return;
     if (soundEnabled) {
-        icon.className = 'fas fa-volume-up';
+        toggleSoundButton.innerHTML = PIXEL_ICONS.soundOn;
         toggleSoundButton.setAttribute('aria-pressed', 'true');
     } else {
-        icon.className = 'fas fa-volume-mute';
+        toggleSoundButton.innerHTML = PIXEL_ICONS.soundMute;
         toggleSoundButton.setAttribute('aria-pressed', 'false');
     }
 }
@@ -1005,39 +997,314 @@ function initAvatarVisualizer() {
         ctx.save();
         ctx.translate(centerX, centerY);
 
-        const bars = 96; // subset of bins for clarity
+        const barsPerSide = 20;
+        const bars = barsPerSide * 4; // 80 pixel bars around the square perimeter
         const step = Math.floor(freqData.length / bars);
-        const maxBar = baseRadius * 0.25; // much shorter bars to stay within frame
+        const half = Math.min(width, height) * 0.41; // hugs the square avatar border
+        const maxBar = Math.min(width, height) * 0.08;
         const g = getGradient();
-        ctx.lineCap = 'round';
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        const baseOpacity = isDark ? 0.45 : 0.6;
+        const maxOpacity = isDark ? 0.55 : 0.4;
+        const barThick = Math.max(3, Math.floor((half * 2) / barsPerSide) - 2);
+
+        ctx.fillStyle = g;
 
         for (let i = 0; i < bars; i++) {
             const raw = freqData[i * step] / 255; // 0..1
-            const eased = raw * raw; // quadratic ease for subtle small values
+            const eased = raw * raw;
             const val = smoothedVal(i, eased);
-            const barLen = 4 + val * maxBar; // smaller minimum length too
-            const angle = (i / bars) * Math.PI * 2;
-            const cos = Math.cos(angle);
-            const sin = Math.sin(angle);
-            const innerX = cos * baseRadius;
-            const innerY = sin * baseRadius;
-            const outerX = cos * (baseRadius + barLen);
-            const outerY = sin * (baseRadius + barLen);
-            ctx.strokeStyle = g;
-            
-            // Theme-aware opacity
-            const isDark = document.body.getAttribute('data-theme') === 'dark';
-            const baseOpacity = isDark ? 0.35 : 0.5; // Higher opacity for light theme
-            const maxOpacity = isDark ? 0.65 : 0.85;
+            const barLen = Math.max(4, Math.round(4 + val * maxBar));
+            const side = Math.floor(i / barsPerSide);
+            const idx = i % barsPerSide;
+            const t = -half + ((idx + 0.5) / barsPerSide) * (half * 2);
+
             ctx.globalAlpha = baseOpacity + val * maxOpacity;
-            
-            ctx.beginPath();
-            ctx.moveTo(innerX, innerY);
-            ctx.lineTo(outerX, outerY);
-            ctx.lineWidth = 1.5 + val * 2.5; // thinner bars
-            ctx.stroke();
+
+            if (side === 0) {
+                // Top edge (bars grow upward)
+                ctx.fillRect(Math.round(t - barThick / 2), Math.round(-half - barLen), barThick, barLen);
+            } else if (side === 1) {
+                // Right edge (bars grow right)
+                ctx.fillRect(Math.round(half), Math.round(t - barThick / 2), barLen, barThick);
+            } else if (side === 2) {
+                // Bottom edge (bars grow downward)
+                ctx.fillRect(Math.round(half - ((idx + 0.5) / barsPerSide) * (half * 2) - barThick / 2), Math.round(half), barThick, barLen);
+            } else {
+                // Left edge (bars grow left)
+                ctx.fillRect(Math.round(-half - barLen), Math.round(half - ((idx + 0.5) / barsPerSide) * (half * 2) - barThick / 2), barLen, barThick);
+            }
         }
         ctx.restore();
     }
     render();
+}
+
+// Projects Showcase: Featured Quests, HUD Filtering, Index View & Specs Modal
+function initProjectsShowcase() {
+    const grid = document.getElementById('projects-grid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('.project-card'));
+    const featuredGrid = document.getElementById('featured-projects-grid');
+    const featuredWrap = document.getElementById('featured-projects-wrap');
+    const indexView = document.getElementById('projects-index-view');
+    const countReadout = document.getElementById('projects-count-readout');
+    const filterButtons = Array.from(document.querySelectorAll('.hud-filter-btn'));
+    const viewButtons = Array.from(document.querySelectorAll('.hud-view-btn'));
+    const modal = document.getElementById('project-specs-modal');
+
+    const MAX_VISIBLE_BADGES = 3;
+    let activeFilter = 'all';
+    let activeView = 'grid';
+
+    // Extract full card metadata before trimming card badges, and add Specs button
+    const projectRecords = cards.map((card, idx) => {
+        const categories = (card.getAttribute('data-category') || '').split(/\s+/).filter(Boolean);
+        const typeEl = card.querySelector('.project-type');
+        const titleEl = card.querySelector('h3');
+        const descEl = card.querySelector('.project-description');
+        const techContainer = card.querySelector('.project-tech');
+        const linksContainer = card.querySelector('.project-links');
+        const mediaEl = card.querySelector('.project-image');
+
+        const techs = techContainer
+            ? Array.from(techContainer.querySelectorAll('.tech-badge')).map(b => b.textContent.trim())
+            : [];
+
+        const record = {
+            index: idx,
+            card,
+            categories,
+            featured: card.getAttribute('data-featured') === 'true',
+            type: typeEl ? typeEl.textContent.trim() : '',
+            title: titleEl ? titleEl.textContent.trim() : '',
+            description: descEl ? descEl.textContent.trim() : '',
+            techs,
+            linksHTML: linksContainer ? linksContainer.innerHTML : '',
+            mediaHTML: mediaEl ? mediaEl.innerHTML : ''
+        };
+
+        // Trim card badges to MAX_VISIBLE_BADGES + overflow pill for uniform height
+        if (techContainer && techs.length > MAX_VISIBLE_BADGES) {
+            const badges = Array.from(techContainer.querySelectorAll('.tech-badge'));
+            badges.slice(MAX_VISIBLE_BADGES).forEach(b => b.remove());
+            const overflow = document.createElement('span');
+            overflow.className = 'tech-badge tech-badge-overflow';
+            overflow.textContent = `+${techs.length - MAX_VISIBLE_BADGES}`;
+            techContainer.appendChild(overflow);
+        }
+
+        // Add Specs button to card links
+        if (linksContainer) {
+            const specsBtn = document.createElement('button');
+            specsBtn.type = 'button';
+            specsBtn.className = 'project-specs-btn cursor-target';
+            specsBtn.dataset.projectIndex = String(idx);
+            specsBtn.textContent = 'Specs';
+            linksContainer.appendChild(specsBtn);
+        }
+
+        return record;
+    });
+
+    // Populate Tier 1: Featured Quests
+    if (featuredGrid) {
+        const featuredRecords = projectRecords.filter(r => r.featured);
+        if (featuredRecords.length === 0 && featuredWrap) {
+            featuredWrap.hidden = true;
+        } else {
+            featuredRecords.forEach(r => {
+                const clone = r.card.cloneNode(true);
+                clone.removeAttribute('data-aos');
+                clone.removeAttribute('data-aos-duration');
+                clone.removeAttribute('data-animation');
+                clone.classList.add('aos-animate');
+                const imgBox = clone.querySelector('.project-image');
+                if (imgBox) {
+                    const badge = document.createElement('span');
+                    badge.className = 'featured-badge';
+                    badge.textContent = 'FEATURED';
+                    imgBox.appendChild(badge);
+                }
+                featuredGrid.appendChild(clone);
+            });
+        }
+    }
+
+    // Update category filter counts dynamically
+    filterButtons.forEach(btn => {
+        const filter = btn.getAttribute('data-filter');
+        const countEl = btn.querySelector('.filter-count');
+        if (!countEl) return;
+        const count = filter === 'all'
+            ? projectRecords.length
+            : projectRecords.filter(r => r.categories.includes(filter)).length;
+        countEl.textContent = String(count);
+    });
+
+    function getMatchingRecords() {
+        return activeFilter === 'all'
+            ? projectRecords
+            : projectRecords.filter(r => r.categories.includes(activeFilter));
+    }
+
+    function renderIndexView(records) {
+        if (!indexView) return;
+        indexView.innerHTML = '';
+        records.forEach((r, i) => {
+            const row = document.createElement('div');
+            row.className = 'project-index-row';
+
+            const num = document.createElement('span');
+            num.className = 'project-index-num';
+            num.textContent = `#${String(i + 1).padStart(2, '0')}`;
+
+            const titleWrap = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'project-index-title';
+            title.textContent = r.title;
+            const type = document.createElement('span');
+            type.className = 'project-index-type';
+            type.textContent = r.type;
+            titleWrap.append(title, type);
+
+            const techWrap = document.createElement('div');
+            techWrap.className = 'project-index-tech';
+            r.techs.slice(0, 3).forEach(t => {
+                const pill = document.createElement('span');
+                pill.className = 'tech-badge';
+                pill.textContent = t;
+                techWrap.appendChild(pill);
+            });
+
+            const actions = document.createElement('div');
+            actions.className = 'project-index-actions';
+            actions.innerHTML = r.linksHTML;
+            const specsBtn = document.createElement('button');
+            specsBtn.type = 'button';
+            specsBtn.className = 'project-specs-btn cursor-target';
+            specsBtn.dataset.projectIndex = String(r.index);
+            specsBtn.textContent = 'Specs';
+            actions.appendChild(specsBtn);
+
+            row.append(num, titleWrap, techWrap, actions);
+            indexView.appendChild(row);
+        });
+    }
+
+    function applyFilterAndView() {
+        const matches = getMatchingRecords();
+        const matchSet = new Set(matches.map(r => r.index));
+
+        projectRecords.forEach(r => {
+            const visible = matchSet.has(r.index);
+            r.card.classList.toggle('is-filtered-out', !visible);
+            if (visible) {
+                r.card.classList.add('aos-animate');
+            }
+        });
+
+        if (countReadout) {
+            countReadout.textContent = `SHOWING ${matches.length} / ${projectRecords.length}`;
+        }
+
+        if (activeView === 'index') {
+            grid.hidden = true;
+            if (indexView) {
+                renderIndexView(matches);
+                indexView.hidden = false;
+            }
+        } else {
+            grid.hidden = false;
+            if (indexView) {
+                indexView.hidden = true;
+            }
+        }
+
+        if (window.AOS && typeof window.AOS.refresh === 'function') {
+            window.AOS.refresh();
+        }
+    }
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeFilter = btn.getAttribute('data-filter') || 'all';
+            filterButtons.forEach(b => {
+                const isCurrent = b === btn;
+                b.classList.toggle('is-active', isCurrent);
+                b.setAttribute('aria-selected', String(isCurrent));
+            });
+            applyFilterAndView();
+        });
+    });
+
+    viewButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeView = btn.getAttribute('data-view') || 'grid';
+            viewButtons.forEach(b => {
+                const isCurrent = b === btn;
+                b.classList.toggle('is-active', isCurrent);
+                b.setAttribute('aria-pressed', String(isCurrent));
+            });
+            applyFilterAndView();
+        });
+    });
+
+    // Specs Modal handling
+    function openSpecsModal(index) {
+        if (!modal) return;
+        const record = projectRecords[index];
+        if (!record) return;
+
+        const mediaBox = document.getElementById('specs-modal-media');
+        const typeBox = document.getElementById('specs-modal-type');
+        const titleBox = document.getElementById('specs-modal-title');
+        const descBox = document.getElementById('specs-modal-desc');
+        const techBox = document.getElementById('specs-modal-tech');
+        const linksBox = document.getElementById('specs-modal-links');
+
+        if (mediaBox) mediaBox.innerHTML = record.mediaHTML;
+        if (typeBox) typeBox.textContent = record.type || 'PROJECT SPECS';
+        if (titleBox) titleBox.textContent = record.title;
+        if (descBox) descBox.textContent = record.description;
+        if (techBox) {
+            techBox.innerHTML = '';
+            record.techs.forEach(t => {
+                const span = document.createElement('span');
+                span.className = 'tech-badge';
+                span.textContent = t;
+                techBox.appendChild(span);
+            });
+        }
+        if (linksBox) linksBox.innerHTML = record.linksHTML;
+
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSpecsModal() {
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', (e) => {
+        const specsTrigger = e.target.closest('.project-specs-btn');
+        if (specsTrigger && specsTrigger.dataset.projectIndex !== undefined) {
+            openSpecsModal(Number(specsTrigger.dataset.projectIndex));
+            return;
+        }
+        if (e.target.closest('[data-close-specs]')) {
+            closeSpecsModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeSpecsModal();
+        }
+    });
+
+    applyFilterAndView();
 }
