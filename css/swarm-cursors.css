@@ -1,0 +1,332 @@
+/**
+ * Swarm Cursors
+ * Visual layer for the vanilla swarm-cursors construction engine.
+ * Adapted from cxyax/swarm-cursors-skills (MIT).
+ * Uses the portfolio's existing theme tokens so it follows light/dark mode.
+ */
+
+:root {
+  --swarm-accent: var(--primary-color, #5d34af);
+  --swarm-accent-rgb: var(--primary-color-rgb, 93, 52, 175);
+  --swarm-sheet: var(--card-background, #ffffff);
+  --swarm-chip: #101322;
+  --swarm-chip-text: #ffffff;
+  --swarm-mono: var(--base-font, "Pixelify Sans", monospace);
+  --swarm-ok: var(--exp-bar-color, #2ed573);
+}
+
+[data-theme="dark"] {
+  --swarm-accent: var(--accent-color, #ffdd00);
+  --swarm-accent-rgb: var(--accent-color-rgb, 255, 221, 0);
+  --swarm-sheet: var(--card-background, #2d325a);
+}
+
+/* The overlay is positioned inside each target. */
+[data-swarm-target]:not(#main-navigation) {
+  position: relative;
+}
+
+#main-navigation[data-swarm-target] {
+  position: fixed;
+}
+
+/* Added by JS for auto-discovered targets that were statically positioned. */
+.swarm-relative {
+  position: relative;
+}
+
+/* ==========================================================================
+   Cursor layer
+   ========================================================================== */
+
+.swarm-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.swarm-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.swarm-cursor svg {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 35%));
+}
+
+/* Alignment guides pulled out while a worker drags a box. */
+.swarm-guide-h,
+.swarm-guide-v {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  will-change: transform;
+}
+
+.swarm-guide-h {
+  width: 100%;
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--swarm-accent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.swarm-guide-v {
+  width: 1px;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--swarm-accent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.swarm-layer.is-guiding .swarm-guide-h,
+.swarm-layer.is-guiding .swarm-guide-v {
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   Construction sheet (one per target)
+   ========================================================================== */
+
+.swarm-construct {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background-color: var(--swarm-sheet);
+  background-image: radial-gradient(
+    rgba(var(--swarm-accent-rgb), 0.14) 1px,
+    transparent 1.2px
+  );
+  background-size: 18px 18px;
+  box-shadow: inset 0 0 0 1px rgba(var(--swarm-accent-rgb), 0.08);
+  opacity: 1;
+  transition: opacity 360ms ease;
+  pointer-events: auto;
+}
+
+.swarm-construct.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The box each worker drags out. */
+.swarm-rect {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
+  border: 1.5px dashed rgba(var(--swarm-accent-rgb), 0.65);
+  background: rgba(var(--swarm-accent-rgb), 0.03);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.swarm-rect.is-drawing {
+  border-color: var(--swarm-accent);
+  box-shadow: 0 0 0 1px rgba(var(--swarm-accent-rgb), 0.22);
+}
+
+.swarm-rect.is-drawn {
+  border-style: solid;
+  border-color: var(--swarm-accent);
+  background: rgba(var(--swarm-accent-rgb), 0.06);
+  box-shadow: inset 0 0 22px rgba(var(--swarm-accent-rgb), 0.12);
+}
+
+/* Selection handles along the drawn box. */
+.swarm-handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--swarm-accent);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+
+.swarm-rect.is-drawn .swarm-handle {
+  opacity: 1;
+}
+
+.swarm-handle.nw { top: -4px; left: -4px; }
+.swarm-handle.n { top: -4px; left: 50%; transform: translateX(-50%); }
+.swarm-handle.ne { top: -4px; right: -4px; }
+.swarm-handle.e { top: 50%; right: -4px; transform: translateY(-50%); }
+.swarm-handle.se { right: -4px; bottom: -4px; }
+.swarm-handle.s { bottom: -4px; left: 50%; transform: translateX(-50%); }
+.swarm-handle.sw { bottom: -4px; left: -4px; }
+.swarm-handle.w { top: 50%; left: -4px; transform: translateY(-50%); }
+
+/* Size readout and typed target label. */
+.swarm-size,
+.swarm-label {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 6px;
+  background: var(--swarm-chip);
+  color: var(--swarm-chip-text);
+  border: 1.5px solid var(--swarm-accent);
+  font-family: var(--swarm-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 18%);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.swarm-construct.is-drawing .swarm-size,
+.swarm-construct.has-label .swarm-label {
+  opacity: 1;
+}
+
+.swarm-size {
+  top: 8px;
+  right: 8px;
+}
+
+.swarm-label {
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 110px);
+  text-transform: uppercase;
+  overflow: hidden;
+}
+
+.swarm-label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swarm-caret {
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin-left: 2px;
+  background: currentColor;
+  opacity: 0;
+}
+
+.swarm-caret.is-on {
+  opacity: 1;
+  animation: swarm-caret-blink 1s steps(1) infinite;
+}
+
+@keyframes swarm-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Dock
+   ========================================================================== */
+
+.swarm-dock {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--card-background, #ffffff);
+  color: var(--text-color, #333333);
+  border: 2px solid var(--primary-color, #5d34af);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 22%);
+  font-family: var(--swarm-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  max-width: calc(100vw - 24px);
+}
+
+.swarm-dock-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--swarm-ok);
+  animation: swarm-dot-pulse 1.6s ease-in-out infinite;
+}
+
+.swarm-dock button {
+  padding: 2px 7px;
+  background: transparent;
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.swarm-dock button:hover,
+.swarm-dock button:focus-visible {
+  background: var(--primary-color, #5d34af);
+  color: var(--card-background, #ffffff);
+}
+
+@keyframes swarm-dot-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ==========================================================================
+   Responsive / reduced motion
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .swarm-dock {
+    display: none;
+  }
+
+  .swarm-size {
+    display: none;
+  }
+
+  .swarm-label {
+    max-width: calc(100% - 18px);
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swarm-layer,
+  .swarm-dock {
+    display: none !important;
+  }
+
+  .swarm-construct {
+    display: none !important;
+  }
+}
