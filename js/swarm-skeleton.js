@@ -47,7 +47,7 @@ const PortfolioSwarm = (() => {
       block.style.top = `${(r.top - parentRect.top).toFixed(1)}px`;
       block.style.width = `${r.width.toFixed(1)}px`;
       block.style.height = `${r.height.toFixed(1)}px`;
-      block.style.animationDelay = `${blockCount * 45}ms`;
+      block.style.animationDelay = `${blockCount * 18}ms`;
 
       if (r.width >= 68 && r.height >= 24) {
         const tag = document.createElement("span");
@@ -192,7 +192,8 @@ const PortfolioSwarm = (() => {
       return;
     }
 
-    const speedScale = 1;
+    // Lower = faster swarm. 0.45 roughly halves the full intro sequence.
+    const speedScale = 0.45;
 
     const vh = window.innerHeight;
     const vw = window.innerWidth;
@@ -260,13 +261,15 @@ const PortfolioSwarm = (() => {
     };
 
     activeCleanup = finishAll;
-    const dynamicFailsafeMs = Math.max(8000, tourTargets.length * 3200 + 3000) * speedScale;
+    // Failsafe stays generous and is no longer scaled down with the animation speed.
+    const dynamicFailsafeMs = Math.max(8000, tourTargets.length * 2000 + 3000);
     const failsafeTimer = setTimeout(finishAll, dynamicFailsafeMs);
 
     const MOVE_MS = 750 * speedScale;
     const HYDRATE_MS = 600 * speedScale;
     const REVEAL_MS = 300 * speedScale;
-    const SCROLL_MS = 700 * speedScale;
+    // Keep scroll waits long enough for the smooth scroll to settle, but not full-length.
+    const SCROLL_MS = Math.max(420, 700 * speedScale);
 
     document.documentElement.style.setProperty("--swarm-hydrate-ms", `${Math.round(HYDRATE_MS)}ms`);
     document.documentElement.style.setProperty("--swarm-reveal-ms", `${Math.round(REVEAL_MS)}ms`);
